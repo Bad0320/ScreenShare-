@@ -1,63 +1,47 @@
-# 🟢 ScreenShare+ Wiki
+<div align="center">
 
-Welcome to the official **ScreenShare+** wiki.
+## 🟢 ScreenShare+ Wiki
 
-**ScreenShare+** is a modern screenshare management plugin for Minecraft servers running **Paper / Folia 26.1.2**.
-It is designed to give staff teams a clean, safe and professional workflow for handling screenshare checks.
+**Modern screenshare management for Paper & Folia servers**
 
----
+![Paper](https://img.shields.io/badge/Paper-26.1.2-red?style=for-the-badge)
+![Folia](https://img.shields.io/badge/Folia-Supported-brightgreen?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-25+-orange?style=for-the-badge)
+![Storage](https://img.shields.io/badge/Storage-MariaDB%20%2F%20SQLite-blue?style=for-the-badge)
+![Sync](https://img.shields.io/badge/Sync-Redis-critical?style=for-the-badge)
 
-## 📌 What is ScreenShare+?
+**Author:** `Bad_0320`
+**Minecraft:** `26.1.2`
+**Platform:** `Paper / Folia`
+**Java:** `25+`
 
-ScreenShare+ allows staff members to start a controlled screenshare session with a suspect using a simple command.
-
-During the session, the plugin can:
-
-* teleport the suspect and staff member to configured positions
-* open a private staff/suspect chat
-* protect and restore inventories
-* punish suspects who quit during the check
-* return players to the configured hub when the session ends
-* support Redis and MariaDB for multi-server environments
+</div>
 
 ---
 
-## ✅ Requirements
+## 📖 About
 
-| Requirement | Version             |
-| ----------- | ------------------- |
-| Minecraft   | `26.1.2`            |
-| Paper       | `26.1.2`            |
-| Java        | `25+`               |
-| Folia       | Supported structure |
+**ScreenShare+** is a staff screenshare system designed to handle the complete SS workflow directly inside Minecraft.
 
-Optional services:
+It manages teleports, private communication, inventory protection, quit handling, session timers and persistent screenshare history.
 
-| Service | Purpose                                  |
-| ------- | ---------------------------------------- |
-| MariaDB | Main source of truth for persistent data |
-| Redis   | Multi-server synchronization             |
-| SQLite  | Local fallback storage                   |
+The plugin is built around modern Paper APIs and Folia-safe scheduling without NMS or unnecessary reflection.
 
 ---
 
 ## ⚙️ Installation
 
-1. Download the latest compiled `ScreenSharePlus.jar`.
-2. Place it inside your server `plugins` folder.
+1. Download `ScreenSharePlus.jar`.
+2. Place it inside the server's `plugins` folder.
 3. Start the server.
-4. Edit the generated configuration file.
-5. Restart the server or use:
+4. ScreenShare+ will generate its configuration and storage files.
+5. Configure the screenshare positions in-game.
 
-```text
-/screenshare reload
-```
+Java `25+` is required.
 
 ---
 
 ## 📍 First Setup
-
-Before using screenshare sessions, you need to configure the main positions.
 
 Start setup mode:
 
@@ -65,63 +49,202 @@ Start setup mode:
 /screenshare setup
 ```
 
-Then go to the position where the **suspect** should be teleported and use:
+Move to the position where the suspect should stand and use:
 
 ```text
 /screenshare position1
 ```
 
-Then go to the position where the **staff member** should be teleported and use:
+Then move to the staff position:
 
 ```text
 /screenshare position2
 ```
 
-Finally, set the hub/return location:
+Finally, move to the location where players should return after the screenshare and use:
 
 ```text
 /screenshare sethub
 ```
 
-This is where players will be teleported when the screenshare ends.
+During guided setup you can also type:
+
+```text
+position1
+position2
+```
+
+directly in chat.
+
+You can inspect the currently saved locations with:
+
+```text
+/screenshare positions
+```
 
 ---
 
 ## 🔍 Starting a Screenshare
 
-To start a screenshare session:
+Start a session with:
 
 ```text
 /ss <player>
 ```
 
-When the command is executed:
+ScreenShare+ will automatically:
 
-* the staff member is teleported to position 2
-* the suspect is teleported to position 1
-* both inventories are backed up
-* both inventories can be cleared during the session
-* the suspect receives the configured screenshare warning
-* a private staff/suspect chat starts
+* back up the staff inventory
+* back up the suspect inventory
+* save armor and offhand items
+* clear both inventories
+* teleport the suspect to `position1`
+* teleport the staff member to `position2`
+* start the private screenshare chat
+* display the live screenshare sidebar
+* start the session timer
+* begin recording the session history
+* enable quit protection
+* play the configured sounds
+
+---
+
+## 📊 Live Screenshare Sidebar
+
+During an active screenshare, staff and suspect receive a dedicated sidebar.
+
+It displays information such as:
+
+```text
+ѕᴄʀᴇᴇɴѕʜᴀʀᴇ+
+
+Suspect
+PlayerName
+
+Staff
+ModeratorName
+
+Time
+04:32
+
+ʙʏ Bad_0320
+```
+
+The timer updates while the session is active.
+
+The sidebar is packet-based instead of relying on Bukkit's normal scoreboard creation system, allowing it to work correctly with Folia.
+
+When the screenshare ends, the ScreenShare+ sidebar is removed.
 
 ---
 
 ## 💬 Private Screenshare Chat
 
-During an active screenshare, staff and suspect chat is separated from public chat.
+Staff and suspect are placed into a private conversation while the session is active.
 
-| Role    | Prefix    |
-| ------- | --------- |
-| Staff   | `STAFF`   |
-| Suspect | `SUSPECT` |
+Staff messages use the `STAFF` role.
 
-This keeps the screenshare conversation clean and private.
+Suspect messages use the `SUSPECT` role.
+
+Public chat is kept separate from the screenshare conversation.
+
+Every message sent during the session can also be stored in the screenshare history.
+
+---
+
+## 🕘 Screenshare History
+
+ScreenShare+ keeps records of previous screenshare sessions.
+
+Use:
+
+```text
+/sschat <player>
+```
+
+to open the screenshare history GUI.
+
+The interface displays previous sessions using player heads.
+
+Hovering over a session can show:
+
+* session ID
+* suspect name
+* staff member
+* server
+* start time
+* end time
+* duration
+* session result
+* private chat transcript
+* suspect quit events
+* staff quit events
+* ban-on-quit events
+* punishment command executed
+
+This can be useful when a player later claims they were punished unfairly or disputes what happened during a screenshare.
+
+History is persistent and remains available after server restarts.
+
+---
+
+## 🚪 Ban On Quit
+
+If the suspect disconnects during an active screenshare, ScreenShare+ can execute a configurable console command.
+
+Default example:
+
+```text
+ban <player> 30d Quit during screenshare -s
+```
+
+This works well with punishment plugins such as **BadBans**.
+
+When the suspect quits:
+
+* the screenshare ends
+* private chat closes
+* the quit is saved in history
+* the punishment command is executed
+* the command itself is recorded
+* the staff member is returned to the configured hub
+* the staff inventory is restored
+* the suspect inventory remains safely backed up until they return
+
+Ban on quit can be changed or disabled from the config.
+
+---
+
+## 🎒 Inventory Backup & Restore
+
+ScreenShare+ protects both players' inventories before modifying them.
+
+The backup includes:
+
+* main inventory
+* hotbar
+* armor
+* offhand
+* selected hotbar slot
+
+Inventories are restored when:
+
+* `/ssend` is used
+* `/endss` is used
+* the suspect quits
+* the staff member quits
+* the server restarts
+* the player rejoins later
+
+Pending backups are stored persistently instead of existing only in memory.
+
+This prevents a restart or disconnect from permanently deleting items.
 
 ---
 
 ## 🛑 Ending a Screenshare
 
-You can end a screenshare with:
+Use:
 
 ```text
 /ssend <player>
@@ -133,140 +256,133 @@ or:
 /endss <player>
 ```
 
-When the session ends:
+A normal session end will:
 
-* private chat is closed
-* staff and suspect are teleported to the hub
-* inventories are restored
-* sounds and messages are played/sent based on config
-
----
-
-## 🚪 Ban On Quit
-
-If the suspect quits during a screenshare, ScreenShare+ can automatically execute a configured console command.
-
-Default example:
-
-```text
-ban <player> 30d Quit during screenshare -s
-```
-
-This works well with punishment plugins such as **BadBans**.
-
-The ban command can be changed in the config.
-
----
-
-## 🎒 Inventory Backup & Restore
-
-ScreenShare+ protects player inventories during screenshare sessions.
-
-The plugin saves:
-
-* main inventory
-* hotbar
-* armor
-* offhand
-* selected slot
-
-Inventories are restored when:
-
-* the screenshare ends normally
-* the suspect quits
-* the staff member quits
-* the server restarts
-* the player rejoins later
-
-Pending backups are stored safely so items are not lost after a restart.
+* stop private chat
+* stop the timer
+* remove the ScreenShare+ sidebar
+* finalize the history record
+* teleport both players to the configured hub
+* restore both inventories
+* play the configured end sound
 
 ---
 
 ## 🔊 Sounds
 
-ScreenShare+ includes configurable sounds for:
+ScreenShare+ has configurable sound feedback for different events.
 
-* screenshare start
-* screenshare end
-* setup start
-* setup step saved
-* setup complete
-* hub saved
-* command errors
-* suspect quit
+Available events include:
 
-Sounds can be changed or disabled in the config.
+```text
+ss-start
+ss-end
+error
+setup-open
+setup-step-saved
+setup-complete
+hub-saved
+suspect-quit
+```
+
+Each sound has configurable:
+
+```yaml
+enabled: true
+name: 'minecraft:entity.player.levelup'
+volume: 1.0
+pitch: 1.0
+```
+
+Sounds can also be disabled individually or globally.
 
 ---
 
-## 🌐 Multi-Server Support
+## 🌐 Storage
 
-ScreenShare+ supports multi-server architecture with:
+ScreenShare+ supports different storage modes depending on the server setup.
 
-| Component | Purpose                          |
-| --------- | -------------------------------- |
-| MariaDB   | Main persistent storage          |
-| Redis     | Server-to-server synchronization |
-| SQLite    | Local fallback                   |
+| Backend     | Usage                                              |
+| ----------- | -------------------------------------------------- |
+| **MariaDB** | Main source of truth for multi-server environments |
+| **Redis**   | Synchronization between servers                    |
+| **SQLite**  | Local fallback for standalone servers              |
 
-If MariaDB or Redis are not configured, ScreenShare+ safely disables multi-server sync and uses SQLite fallback.
+MariaDB is used as the persistent network backend when configured.
+
+Redis handles fast synchronization between ScreenShare+ instances.
+
+If the required network services are not available, ScreenShare+ falls back to SQLite and disables multi-server synchronization.
+
+---
+
+## 🗄️ Screenshare Records
+
+Session records can contain:
+
+| Field      | Description                               |
+| ---------- | ----------------------------------------- |
+| Session ID | Unique identifier for the screenshare     |
+| Suspect    | Player being checked                      |
+| Staff      | Staff member performing the check         |
+| Server     | Server where the session occurred         |
+| Start      | Session start time                        |
+| End        | Session end time                          |
+| Duration   | Total screenshare duration                |
+| Result     | How the session ended                     |
+| Events     | Chat, quits, punishments and other events |
+
+Possible results can include normal completion, suspect quit, staff quit or server interruption.
 
 ---
 
 ## 📜 Commands
 
-| Command                  | Description                              |
-| ------------------------ | ---------------------------------------- |
-| `/ss <player>`           | Start a screenshare session              |
-| `/ssend <player>`        | End a screenshare session                |
-| `/endss <player>`        | Alternative command to end a screenshare |
-| `/screenshare setup`     | Start setup mode                         |
-| `/screenshare position1` | Save suspect position                    |
-| `/screenshare position2` | Save staff position                      |
-| `/screenshare sethub`    | Save hub/return position                 |
-| `/screenshare status`    | View plugin status                       |
-| `/screenshare positions` | View saved positions                     |
-| `/screenshare reload`    | Reload the plugin                        |
-| `/screenshare cancel`    | Cancel setup mode                        |
+| Command                  | Description                         |
+| ------------------------ | ----------------------------------- |
+| `/ss <player>`           | Start a screenshare                 |
+| `/ssend <player>`        | End a screenshare                   |
+| `/endss <player>`        | Alternative screenshare end command |
+| `/sschat <player>`       | Open screenshare history            |
+| `/screenshare setup`     | Start guided setup                  |
+| `/screenshare position1` | Save suspect position               |
+| `/screenshare position2` | Save staff position                 |
+| `/screenshare sethub`    | Save return hub                     |
+| `/screenshare positions` | Show configured locations           |
+| `/screenshare status`    | Show ScreenShare+ status            |
+| `/screenshare reload`    | Reload configuration                |
+| `/screenshare cancel`    | Cancel setup mode                   |
+
+Commands support tab completion where applicable.
+
+Player commands such as `/ss`, `/ssend`, `/endss` and `/sschat` provide online player suggestions.
 
 ---
 
 ## 🔐 Permissions
 
-| Permission            | Description                           |
-| --------------------- | ------------------------------------- |
-| `screenshare.admin`   | Full access to all commands           |
-| `screenshare.command` | Access to basic ScreenShare+ commands |
-| `screenshare.setup`   | Access to setup commands              |
-| `screenshare.start`   | Start screenshare sessions            |
-| `screenshare.end`     | End screenshare sessions              |
-| `screenshare.status`  | View status and saved positions       |
-| `screenshare.reload`  | Reload the plugin                     |
+| Permission            | Access                      |
+| --------------------- | --------------------------- |
+| `screenshare.admin`   | Full ScreenShare+ access    |
+| `screenshare.command` | Basic `/screenshare` access |
+| `screenshare.setup`   | Setup commands              |
+| `screenshare.start`   | `/ss <player>`              |
+| `screenshare.end`     | `/ssend` and `/endss`       |
+| `screenshare.status`  | Status and positions        |
+| `screenshare.reload`  | Configuration reload        |
+| `screenshare.chatlog` | `/sschat <player>`          |
 
----
-
-## 👥 Recommended Permission Groups
-
-### Staff
+A typical staff group can use:
 
 ```text
 screenshare.command
 screenshare.start
 screenshare.end
 screenshare.status
+screenshare.chatlog
 ```
 
-### Manager
-
-```text
-screenshare.command
-screenshare.start
-screenshare.end
-screenshare.status
-screenshare.setup
-```
-
-### Admin
+Administrators can simply receive:
 
 ```text
 screenshare.admin
@@ -274,33 +390,79 @@ screenshare.admin
 
 ---
 
-## 🧩 Technical Notes
+## 🧩 Technical Design
 
-ScreenShare+ is built with maintainability and performance in mind.
+ScreenShare+ currently uses:
 
-* Maven project
-* Java 25+
-* Paper API focused
-* `paper-plugin.yml`
-* Folia-safe scheduler structure
-* No NMS
-* No unnecessary reflection
-* Runtime-loaded heavy libraries
-* ProGuard obfuscation
-* Clean modular structure
+```text
+Maven
+Java 25+
+Paper API
+paper-plugin.yml
+PacketEvents
+MariaDB
+Redis
+SQLite
+HikariCP
+```
+
+The codebase is designed around:
+
+```text
+No NMS
+No unnecessary reflection
+Folia-safe schedulers
+Entity schedulers
+Region schedulers
+Async database operations
+Runtime-loaded heavy libraries
+Modular services
+Persistent inventory recovery
+Persistent screenshare history
+```
 
 ---
 
-## 🛡️ Support
+## 🟢 Paper & Folia
 
-For support, bug reports or feature requests, contact the official author/distributor.
+ScreenShare+ targets both Paper and Folia.
 
-**Author:** `Bad_0320`
+Folia-specific work uses the appropriate scheduler model instead of assuming a traditional single main server thread.
+
+The live screenshare sidebar uses PacketEvents because Folia does not support creating Bukkit scoreboards through the normal `ScoreboardManager#getNewScoreboard()` implementation.
 
 ---
 
-## ⚠️ License
+## 🔄 Reloading
+
+Configuration changes can be loaded with:
+
+```text
+/screenshare reload
+```
+
+For changes involving dependencies, database configuration or major storage changes, a full server restart is recommended instead of relying on reload.
+
+---
+
+## 🛡️ License
 
 ScreenShare+ is proprietary software by **Bad_0320**.
 
-Redistribution, resale, reuploading, modification, reverse engineering, decompilation, leaking or claiming the plugin as your own is not allowed without explicit written permission.
+You may use the compiled plugin jar on your own Minecraft server.
+
+Redistribution, resale, reuploading, modification, reverse engineering, decompilation, publishing, leaking or claiming ScreenShare+ as your own is prohibited without explicit written permission from **Bad_0320**.
+
+See the repository `LICENSE` file for the complete license terms.
+
+---
+
+<div align="center">
+
+**ScreenShare+**
+
+**Clean checks. Safe inventories. Persistent evidence.**
+
+`Bad_0320`
+
+</div>
